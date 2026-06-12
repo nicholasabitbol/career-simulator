@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World Cup Career Simulator</title>
+  <meta name="description" content="Pick your nation, play your way through a World Cup. Score goals, make decisions under pressure, and write your football legacy.">
+
+  <!-- Open Graph (Facebook, Discord, WhatsApp) -->
+  <meta property="og:title" content="World Cup Career Simulator">
+  <meta property="og:description" content="Pick your nation, play your way through a World Cup. Score goals, make decisions under pressure, and write your football legacy.">
+  <meta property="og:type" content="website">
+
+  <!-- Twitter card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="World Cup Career Simulator">
+  <meta name="twitter:description" content="Pick your nation, play your way through a World Cup. Score goals, make decisions under pressure, and write your football legacy.">
+
+  <!-- Emoji favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ── Global theme toggle ───────────────────────────────────────────── -->
+  <button id="btn-theme" class="btn-theme" title="Toggle light/dark mode">☀️</button>
+
+  <!-- ── SCREEN 1: Create ──────────────────────────────────────────────── -->
+  <div id="screen-create" class="screen active">
+    <div class="hero-banner">
+      <div class="trophy">🏆</div>
+      <h1>World Cup Career Simulator</h1>
+      <p class="tagline">Your name. Your country. Your legacy.</p>
+    </div>
+    <div class="card form-card">
+      <div class="field-group">
+        <label for="player-name">Player Name</label>
+        <input type="text" id="player-name" placeholder="Enter your name" maxlength="20" autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label for="player-nation">Nationality</label>
+        <select id="player-nation"></select>
+      </div>
+      <div class="field-group">
+        <label for="player-pos">Position</label>
+        <select id="player-pos">
+          <option value="ST">ST — Striker</option>
+          <option value="RW">RW — Right Wing</option>
+          <option value="LW">LW — Left Wing</option>
+          <option value="CAM">CAM — Attacking Mid</option>
+          <option value="CM">CM — Central Mid</option>
+          <option value="CDM">CDM — Defensive Mid</option>
+          <option value="CB">CB — Centre Back</option>
+          <option value="LB">LB — Left Back</option>
+          <option value="RB">RB — Right Back</option>
+          <option value="GK">GK — Goalkeeper</option>
+        </select>
+      </div>
+      <button id="btn-kickoff" class="btn-primary">Kick Off</button>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 2: Group Draw ──────────────────────────────────────────── -->
+  <div id="screen-draw" class="screen">
+    <div class="screen-title-block">
+      <h2>Group Stage Draw</h2>
+      <p id="draw-subtitle">The world's best nations. Your moment begins now.</p>
+    </div>
+    <div id="groups-grid" class="groups-grid"></div>
+    <div class="cta-row">
+      <button id="btn-start-groups" class="btn-primary">Begin Group Stage</button>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 7: Pre-Match Preview ───────────────────────────────────── -->
+  <div id="screen-prematch" class="screen">
+    <div class="pm-topbar">
+      <span id="pm-round-badge" class="round-badge">Group A — Match 1</span>
+      <span class="pm-kickoff-tag">Pre-Match Preview</span>
+    </div>
+
+    <!-- Team matchup card -->
+    <div class="card pm-matchup-card">
+      <div class="pm-team-col">
+        <div id="pm-home-flag" class="pm-big-flag">🏳️</div>
+        <div id="pm-home-name" class="pm-team-name">Home</div>
+        <div class="pm-str-row">
+          <div class="pm-bar-track"><div id="pm-home-bar" class="pm-bar-fill pm-bar-home"></div></div>
+          <span id="pm-home-str" class="pm-str-num">–</span>
+        </div>
+      </div>
+      <div class="pm-vs-col">
+        <div class="pm-vs-badge">VS</div>
+        <div id="pm-verdict" class="pm-verdict"></div>
+      </div>
+      <div class="pm-team-col pm-team-right">
+        <div id="pm-away-flag" class="pm-big-flag">🏳️</div>
+        <div id="pm-away-name" class="pm-team-name">Away</div>
+        <div class="pm-str-row pm-str-right">
+          <span id="pm-away-str" class="pm-str-num">–</span>
+          <div class="pm-bar-track"><div id="pm-away-bar" class="pm-bar-fill pm-bar-away"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lower grid: objectives + intel -->
+    <div class="pm-lower-grid">
+      <div class="card pm-obj-card">
+        <h4 class="pm-card-h">🎯 Match Objectives</h4>
+        <div id="pm-objectives" class="pm-obj-list"></div>
+      </div>
+      <div class="card pm-intel-card">
+        <h4 class="pm-card-h">🕵️ Opponent Intel</h4>
+        <div id="pm-intel" class="pm-intel-list"></div>
+      </div>
+    </div>
+
+    <!-- Stadium & weather conditions -->
+    <div class="card pm-cond-card">
+      <h4 class="pm-card-h">🏟️ Match Conditions</h4>
+      <div id="pm-conditions" class="pm-cond-body"></div>
+    </div>
+
+    <!-- Form section (hidden if first match) -->
+    <div class="card pm-form-section" id="pm-form-section">
+      <h4 class="pm-card-h">📈 Your Recent Form</h4>
+      <div id="pm-form-body" class="pm-form-body"></div>
+    </div>
+
+    <!-- Suspension warning -->
+    <div id="pm-suspension-banner" class="pm-suspension-banner hidden"></div>
+
+    <div class="cta-row">
+      <button id="btn-pm-start" class="btn-primary">⚽ Kick Off</button>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 3: Match ────────────────────────────────────────────────── -->
+  <div id="screen-match" class="screen">
+
+    <!-- Top bar: label + form + speed controls + fixtures link -->
+    <div class="match-topbar">
+      <div class="topbar-left">
+        <span id="match-round-label" class="round-badge">Group A</span>
+        <div id="form-dots" class="form-dots"></div>
+      </div>
+      <div class="speed-controls" id="speed-controls">
+        <button class="speed-btn" data-speed="slow">Slow</button>
+        <button class="speed-btn active" data-speed="normal">Normal</button>
+        <button class="speed-btn" data-speed="fast">Fast</button>
+        <button class="speed-btn" data-speed="ultra">Ultra</button>
+      </div>
+      <button id="btn-open-fixtures" class="btn-fixtures-tab">📋 Fixtures</button>
+    </div>
+
+    <!-- Scoreboard -->
+    <div class="scoreboard-block">
+      <div class="team-col">
+        <span id="sb-home-flag" class="sb-flag">🏳️</span>
+        <span id="sb-home-name" class="sb-name">Home</span>
+      </div>
+      <div class="sb-score-col">
+        <div class="sb-score-row">
+          <span id="sb-home-goals" class="sb-goal">0</span>
+          <span class="sb-dash">—</span>
+          <span id="sb-away-goals" class="sb-goal">0</span>
+        </div>
+        <span id="sb-minute" class="sb-minute">0'</span>
+        <span id="sb-phase-label" class="sb-phase"></span>
+      </div>
+      <div class="team-col">
+        <span id="sb-away-flag" class="sb-flag">🏳️</span>
+        <span id="sb-away-name" class="sb-name">Away</span>
+      </div>
+    </div>
+
+
+    <!-- Match Momentum -->
+    <div class="momentum-wrap">
+      <span class="mom-team-label" id="mom-home-lbl">🏠</span>
+      <div class="momentum-track">
+        <div id="mom-fill" class="mom-fill" style="width:50%;background:var(--gold)"></div>
+      </div>
+      <span class="mom-team-label" id="mom-away-lbl">⚔️</span>
+      <span class="mom-text">MOMENTUM</span>
+    </div>
+
+    <!-- Skill / Fame bars -->
+    <div class="player-bars-row">
+      <div class="pbar-item">
+        <span class="pbar-label">⭐ Skill</span>
+        <div class="pbar-track"><div id="bar-skill" class="pbar-fill pbar-skill" style="width:50%"></div></div>
+        <span id="val-skill" class="pbar-val">50</span>
+      </div>
+      <div class="pbar-item">
+        <span class="pbar-label">🌟 Fame</span>
+        <div class="pbar-track"><div id="bar-pop" class="pbar-fill pbar-pop" style="width:50%"></div></div>
+        <span id="val-pop" class="pbar-val">50</span>
+      </div>
+    </div>
+
+    <!-- Match content tabs -->
+    <div class="match-tabs-bar" id="match-tabs-bar">
+      <button class="mtab active" data-tab="timeline">📋 Timeline</button>
+      <button class="mtab" data-tab="live-stats">📊 Stats</button>
+      <button class="mtab" data-tab="live-table">🏟️ Table</button>
+    </div>
+
+    <div id="mtab-timeline" class="mtab-pane">
+      <div id="event-timeline" class="event-timeline">
+        <p class="timeline-empty">Waiting for kick-off…</p>
+      </div>
+    </div>
+    <div id="mtab-live-stats" class="mtab-pane hidden">
+      <div id="live-stats-panel" class="live-stats-panel"></div>
+    </div>
+    <div id="mtab-live-table" class="mtab-pane hidden">
+      <div id="live-table-panel" class="live-table-panel"></div>
+    </div>
+
+    <!-- ── Scenario overlay ──────────────────────────────────────────── -->
+    <div id="scenario-overlay" class="scenario-overlay hidden">
+
+        <!-- Power Meter Panel (two-phase: decision → bar) -->
+        <div id="sc-powermeter" class="sc-panel hidden">
+          <div class="pm-hdr">
+            <span id="pm-icon-el" class="pm-icon-big">⚽</span>
+            <span id="pm-type-el" class="pm-type-label">SHOOTING CHANCE</span>
+            <span id="pm-min-el" class="sc-minute-badge">45'</span>
+          </div>
+          <div class="sc-pip-row" id="pm-pips"></div>
+          <p id="pm-desc-el" class="pm-desc-text">Description...</p>
+
+          <!-- Phase 1: Decision buttons -->
+          <div id="pm-decision-phase" class="pm-decision-phase">
+            <div class="pm-decision-label">What do you do?</div>
+            <div class="pm-decision-btns" id="pm-decision-btns"></div>
+          </div>
+
+          <!-- Phase 2: Precision bar -->
+          <div id="pm-bar-phase" class="pm-bar-phase hidden">
+            <div id="pm-action-label" class="pm-action-label">SHOT ACCURACY</div>
+            <div class="pm-bar-wrap">
+              <div id="pm-bar" class="pm-bar">
+                <div id="pm-cursor" class="pm-cursor"></div>
+              </div>
+              <div class="pm-legend-row">
+                <span class="pm-lg-poor">POOR</span>
+                <span class="pm-lg-good">GOOD</span>
+                <span class="pm-lg-perfect">PERFECT</span>
+                <span class="pm-lg-good">GOOD</span>
+                <span class="pm-lg-poor">POOR</span>
+              </div>
+            </div>
+            <button id="pm-stop-btn" class="pm-stop-btn">⚡ STOP!</button>
+          </div>
+
+          <div id="pm-feedback" class="sc-feedback hidden"></div>
+        </div>
+
+      <!-- Choice scenario (legacy, kept for backwards compatibility) -->
+      <div id="sc-choice" class="sc-panel hidden">
+        <div class="sc-header">
+          <span id="sc-minute-label" class="sc-minute-badge"></span>
+          <span class="sc-tag">Your Decision</span>
+        </div>
+        <div class="sc-pip-row" id="sc-pips"></div>
+        <div class="sc-timer-wrap"><div id="sc-timer-fill" class="sc-timer-fill"></div></div>
+        <p id="sc-prompt" class="sc-prompt"></p>
+        <div id="sc-options" class="sc-options"></div>
+        <div id="sc-feedback" class="sc-feedback hidden"></div>
+      </div>
+
+      <!-- Penalty / Free-kick scenario -->
+      <div id="sc-penalty" class="sc-panel hidden">
+        <div class="sc-header">
+          <span id="pen-minute-label" class="sc-minute-badge"></span>
+          <span id="pen-type-tag" class="sc-tag">Penalty Kick</span>
+        </div>
+        <p id="pen-instruction" class="pen-instruction">Click where you want to shoot</p>
+
+        <!-- Goal visual -->
+        <div class="goal-outer">
+          <div class="goal-crossbar"></div>
+          <div class="goal-post goal-post-left"></div>
+          <div class="goal-post goal-post-right"></div>
+          <div class="goal-net" id="goal-net">
+            <button class="gz" data-zone="1" title="Top Left"></button>
+            <button class="gz" data-zone="2" title="Top Centre"></button>
+            <button class="gz" data-zone="3" title="Top Right"></button>
+            <button class="gz" data-zone="4" title="Mid Left"></button>
+            <button class="gz" data-zone="5" title="Centre"></button>
+            <button class="gz" data-zone="6" title="Mid Right"></button>
+            <button class="gz" data-zone="7" title="Bot Left"></button>
+            <button class="gz" data-zone="8" title="Bot Centre"></button>
+            <button class="gz" data-zone="9" title="Bot Right"></button>
+          </div>
+          <div id="gk-figure" class="gk-figure">🧤</div>
+          <div id="ball-figure" class="ball-figure hidden">⚽</div>
+        </div>
+
+        <!-- Penalty precision bar (shown after zone click) -->
+        <div id="pen-bar-wrap" class="pm-bar-wrap pen-bar-outer hidden">
+          <div class="pen-bar-label">⚡ EXECUTE YOUR SHOT!</div>
+          <div id="pen-bar" class="pm-bar pen-bar-size">
+            <div id="pen-bar-cursor" class="pm-cursor"></div>
+          </div>
+          <button id="pen-bar-stop" class="pm-stop-btn pen-stop-btn hidden">⚡ SHOOT!</button>
+        </div>
+
+        <div id="pen-feedback" class="sc-feedback hidden"></div>
+        <button id="pen-next-btn" class="btn-primary hidden" style="margin-top:14px">Next</button>
+      </div>
+
+    </div><!-- /scenario-overlay -->
+
+    <!-- Match result overlay -->
+    <div id="match-result-overlay" class="match-result-overlay hidden">
+      <div id="mro-inner" class="mro-inner">
+        <div id="mro-icon" class="mro-icon"></div>
+        <div id="mro-rating" class="mro-rating hidden">
+        <div id="mro-rating-stars" class="mro-stars">⭐⭐⭐</div>
+        <div class="mro-rating-row">
+          <span class="mro-rating-lbl">Match Rating</span>
+          <span id="mro-rating-val" class="mro-rating-num">6.5</span>
+          <span id="mro-rating-label" class="mro-rating-tag">Good</span>
+        </div>
+      </div>
+        <div id="mro-headline" class="mro-headline"></div>
+        <div id="mro-score" class="mro-score"></div>
+        <div id="mro-detail" class="mro-detail"></div>
+        <div id="mro-news" class="mro-news hidden"></div>
+        <div id="mro-match-stats" class="mro-match-stats hidden"></div>
+        <button id="btn-continue" class="btn-primary">Continue</button>
+      </div>
+    </div>
+
+  </div><!-- /screen-match -->
+
+  <!-- ── SCREEN 4: Knockout Bracket ─────────────────────────────────── -->
+  <div id="screen-bracket" class="screen">
+    <div class="screen-title-block">
+      <h2 id="bracket-title">Tournament Bracket</h2>
+      <p id="bracket-subtitle">See how the draw unfolded</p>
+    </div>
+    <div id="bracket-visual" class="bracket-visual"></div>
+    <div class="cta-row" style="gap:12px">
+      <button id="btn-bracket-fixtures" class="btn-secondary">📋 Fixtures</button>
+      <button id="btn-bracket-continue" class="btn-primary">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 6: Fixtures Browser ────────────────────────────────── -->
+  <div id="screen-fixtures" class="screen">
+    <div class="screen-title-block">
+      <h2>Tournament Fixtures</h2>
+      <p>All matches — click any fixture for details</p>
+    </div>
+    <div id="fixture-round-tabs" class="fixture-tabs"></div>
+    <div id="fixture-list" class="fixture-list"></div>
+    <div class="cta-row">
+      <button id="btn-fixtures-back" class="btn-secondary">← Back</button>
+    </div>
+  </div>
+
+  <!-- Match detail overlay -->
+  <div id="match-detail-overlay" class="match-detail-overlay hidden">
+    <div class="mdo-inner">
+      <div id="mdo-header" class="mdo-header"></div>
+      <div id="mdo-events" class="mdo-events"></div>
+      <button id="btn-mdo-close" class="btn-primary" style="width:100%;margin-top:16px">Close</button>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 8: Tournament Hub ──────────────────────────────────────── -->
+  <div id="screen-hub" class="screen">
+    <div class="hub-header">
+      <h2 class="hub-title">Tournament Hub</h2>
+      <p id="hub-subtitle" class="hub-subtitle">Group Stage</p>
+      <p id="hub-record" class="hub-record">0W 0D 0L</p>
+    </div>
+
+    <div class="hub-next-bar">
+      <span class="hub-next-label">Next match:</span>
+      <span id="hub-next-opp" class="hub-next-opp">—</span>
+      <button id="hub-btn-fixtures" class="btn-fixtures-tab">📋 Fixtures</button>
+    </div>
+
+    <div class="hub-grid">
+      <button class="hub-card hub-card-primary" id="hub-btn-play">
+        <div class="hub-card-icon">⚽</div>
+        <div class="hub-card-title">Play Next Match</div>
+        <div id="hub-card-play-sub" class="hub-card-sub">Kick off</div>
+      </button>
+      <button class="hub-card" id="hub-btn-table">
+        <div class="hub-card-icon">📊</div>
+        <div class="hub-card-title">View Standings</div>
+        <div class="hub-card-sub">Table &amp; bracket</div>
+      </button>
+      <button class="hub-card" id="hub-btn-mystats">
+        <div class="hub-card-icon">👤</div>
+        <div class="hub-card-title">My Stats</div>
+        <div class="hub-card-sub">Your performance</div>
+      </button>
+      <button class="hub-card" id="hub-btn-tourn">
+        <div class="hub-card-icon">🌍</div>
+        <div class="hub-card-title">Tournament Stats</div>
+        <div class="hub-card-sub">Top scorers</div>
+      </button>
+    </div>
+
+    <div id="hub-expand" class="hub-expand hidden"></div>
+  </div>
+
+  <!-- ── SCREEN 5: Final Stats ──────────────────────────────────────── -->
+  <div id="screen-stats" class="screen">
+    <div class="stats-hero">
+      <div id="stats-trophy-icon" class="stats-trophy">🏆</div>
+      <h2 id="stats-headline">Tournament Complete</h2>
+      <p id="stats-sub"></p>
+    </div>
+    <div class="final-bars-row">
+      <div class="final-bar-block">
+        <span class="final-bar-label">⭐ Skill</span>
+        <div class="pbar-track wide"><div id="final-bar-skill" class="pbar-fill pbar-skill" style="width:50%"></div></div>
+        <span id="final-val-skill" class="final-bar-num">50</span>
+      </div>
+      <div class="final-bar-block">
+        <span class="final-bar-label">🌟 Fame</span>
+        <div class="pbar-track wide"><div id="final-bar-pop" class="pbar-fill pbar-pop" style="width:50%"></div></div>
+        <span id="final-val-pop" class="final-bar-num">50</span>
+      </div>
+    </div>
+
+    <!-- Stats screen tabs -->
+    <div class="stats-tabs-bar">
+      <button class="stab active" data-stab="overview">📊 Overview</button>
+      <button class="stab" data-stab="history">📋 History</button>
+      <button class="stab" data-stab="achievements">🏆 Achievements</button>
+    </div>
+
+    <div id="stab-overview" class="stab-pane">
+      <div class="stats-cards-row">
+        <div class="card stat-card">
+          <h3 id="player-stats-title">Player Stats</h3>
+          <div id="player-stats-body" class="stat-lines"></div>
+        </div>
+        <div class="card stat-card">
+          <h3>Team Record</h3>
+          <div id="team-stats-body" class="stat-lines"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="stab-history" class="stab-pane hidden">
+      <div class="card stat-card stat-card-full">
+        <h3>Tournament Top Scorers</h3>
+        <div id="top-scorers-body" class="stat-lines"></div>
+      </div>
+      <div class="card stat-card stat-card-full">
+        <h3>Match History</h3>
+        <div id="match-history-body" class="match-history-list"></div>
+      </div>
+    </div>
+
+    <div id="stab-achievements" class="stab-pane hidden">
+      <div class="card stat-card stat-card-full achievements-card">
+        <h3>Achievements</h3>
+        <div id="achievements-body" class="achievements-grid"></div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <button id="btn-play-again" class="btn-primary">Play Again</button>
+    </div>
+  </div>
+
+  <!-- On Fire Toast -->
+  <div id="on-fire-toast" class="on-fire-toast hidden">🔥 ON FIRE! Keep it up!</div>
+
+  <script src="game.js"></script>
+</body>
+</html>
